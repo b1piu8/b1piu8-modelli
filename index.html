@@ -515,13 +515,16 @@ function showAdminGate() { showPage('admin'); if (adminOk) loadOrdersFromSupabas
 /* La password NON è nel codice: la verifica il database (funzione admin_login).
    Viene tenuta solo in memoria per la sessione e inviata a ogni operazione admin. */
 let adminPassword = '';
-/* Chiamata al database con tempo massimo (25 s) e fino a 3 tentativi se la rete cade.
+/* Chiamata al database con tempo massimo e fino a 3 tentativi se la rete cade.
    Le operazioni admin sono ripetibili senza danni (impostare uno stato, eliminare, leggere). */
+/* tempo massimo per chiamata: l'elenco ordini è grande (diversi MB), le modifiche sono piccole */
+const RPC_TIMEOUT = { admin_ordini: 240000, admin_archivia_inizia: 120000 };
 async function rpc(fn, body, tentativi = 3) {
   let ultimoErrore;
+  const attesa = RPC_TIMEOUT[fn] || 45000;
   for (let t = 1; t <= tentativi; t++) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 25000);
+    const timer = setTimeout(() => ctrl.abort(), attesa);
     let res, txt;
     try {
       res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
@@ -1021,6 +1024,7 @@ async function loadOrdersFromSupabase() {
   list.innerHTML = '<div class="empty-state"><div class="eicon">⏳</div><p>Caricamento ordini...</p></div>';
   let data;
   try {
+    list.innerHTML = '<div class="empty-state"><div class="eicon">⏳</div><p>Caricamento ordini… con una connessione lenta può richiedere qualche minuto.</p></div>';
     data = await adminRpc('admin_ordini');
     if (!Array.isArray(data)) throw new Error('risposta non valida dal database');
   } catch(e) {
