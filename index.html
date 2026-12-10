@@ -101,6 +101,11 @@
   .error-banner { background: var(--error-bg); border: 1px solid #f0b8b0; border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.85rem; color: var(--error); display: none; margin-top: 0.5rem; }
   .error-banner.on { display: block; }
 
+  .accept-box { display: flex; align-items: flex-start; gap: 0.7rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.1rem; margin: 1.5rem 0 0.5rem; cursor: pointer; font-size: 0.9rem; color: #4a3a22; line-height: 1.5; }
+  .accept-box input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--ink); cursor: pointer; }
+  .accept-box.invalid { border-color: var(--error); background: #fdf1ee; }
+  #e_accetto { font-size: 0.8rem; color: var(--error); display: none; margin: 0 0 0.75rem 0.2rem; }
+  #e_accetto.on { display: block; }
   .submit-btn { background: var(--ink); color: var(--gold-light); border: none; font-family: 'Playfair Display', serif; font-size: 1rem; font-style: italic; padding: 1rem 2.5rem; border-radius: 6px; cursor: pointer; width: 100%; margin-top: 1.5rem; letter-spacing: 0.03em; transition: background 0.2s, transform 0.1s; }
   .submit-btn:hover { background: #2e2418; }
   .submit-btn:active { transform: scale(0.99); }
@@ -366,6 +371,12 @@
         <div class="field"><label>Codice SDI / PEC</label><input type="text" id="f_sdi" placeholder="Codice SDI o PEC"></div>
       </div>
     </div>
+
+    <label class="accept-box" id="acceptBox">
+      <input type="checkbox" id="f_accetto" onchange="document.getElementById('acceptBox').classList.remove('invalid');document.getElementById('e_accetto').classList.remove('on')">
+      <span>Ho letto e accetto le <strong>condizioni di produzione e conferma bozze</strong> <span class="req">*</span></span>
+    </label>
+    <div id="e_accetto">Per inviare l'ordine devi accettare le condizioni di produzione e conferma bozze</div>
 
     <div class="error-banner" id="errBanner">⚠ Correggi i campi evidenziati prima di inviare l'ordine.</div>
     <div class="error-banner" id="submitErrBanner"></div>
@@ -734,6 +745,11 @@ function validate() {
     fe('f_piva','e_piva',!pv); if(!pv) ok=false;
   }
 
+  const accetto = document.getElementById('f_accetto').checked;
+  document.getElementById('acceptBox').classList.toggle('invalid', !accetto);
+  document.getElementById('e_accetto').classList.toggle('on', !accetto);
+  if (!accetto) ok = false;
+
   document.getElementById('submitErrBanner').classList.remove('on');
   const banner = document.getElementById('errBanner');
   if (!ok) { banner.classList.add('on'); setTimeout(()=>banner.scrollIntoView({behavior:'smooth',block:'nearest'}),50); }
@@ -1016,6 +1032,9 @@ function resetForm() {
     .forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('fattToggle').classList.remove('on');
   document.getElementById('fattFields').classList.remove('on');
+  document.getElementById('f_accetto').checked = false;
+  document.getElementById('acceptBox').classList.remove('invalid');
+  document.getElementById('e_accetto').classList.remove('on');
   document.getElementById('errBanner').classList.remove('on');
   window.scrollTo({top:0,behavior:'smooth'});
 }
